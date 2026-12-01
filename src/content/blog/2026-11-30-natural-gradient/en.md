@@ -114,7 +114,23 @@ $$
 -\frac{\partial \mathcal{L}}{\partial \sigma} = \frac{(x - m)^2 - \sigma^2}{\sigma^3}, \qquad -\frac{\partial \mathcal{L}}{\partial v} = \frac{(x - m)^2 - v}{2v^2}.
 $$
 
-A step $\Delta v = \eta\,\frac{(x - m)^2 - v}{2v^2}$ in the variance changes the standard deviation by $\Delta\sigma \approx \frac{d\sigma}{dv}\,\Delta v = \frac{\Delta v}{2\sigma}$ (the first-order Taylor approximation of $\sigma = \sqrt{v}$, whose derivative is $\frac{d\sigma}{dv} = \frac{1}{2\sqrt{v}} = \frac{1}{2\sigma}$), that is, by
+We have $\sigma(v) = \sqrt{v} = v^{1/2}$, whose derivative is $\frac{d\sigma}{dv} = \frac{1}{2\sqrt{v}} = \frac{1}{2\sigma}$. When $v$ changes by an amount $\Delta v$, the standard deviation changes from $\sigma(v)$ to $\sigma(v + \Delta v)$. By the first-order Taylor approximation,
+
+$$
+\begin{aligned}
+\sigma(v + \Delta v) &\approx \sigma(v) + \frac{d\sigma}{dv}\,\Delta v, \\
+\Delta\sigma = \sigma(v + \Delta v) - \sigma(v) &\approx \frac{d\sigma}{dv}\,\Delta v = \frac{\Delta v}{2\sigma}.
+\end{aligned}
+$$
+
+Thus a step $\Delta v = \eta\,\frac{(x - m)^2 - v}{2v^2}$ in the variance changes the standard deviation by $\Delta\sigma \approx \frac{1}{2\sigma}\cdot\eta\,\frac{(x - m)^2 - \sigma^2}{2\sigma^4}$, where we used $v = \sigma^2$, while a step in $\sigma$ itself changes it by $\eta\,\frac{(x - m)^2 - \sigma^2}{\sigma^3}$. Side by side:
+
+$$
+\begin{aligned}
+\text{step in } v: &\quad \Delta\sigma \approx \eta\,\frac{(x - m)^2 - \sigma^2}{4\sigma^5}, \\
+\text{step in } \sigma: &\quad \Delta\sigma = \eta\,\frac{(x - m)^2 - \sigma^2}{\sigma^3}.
+\end{aligned} \tag{5}
+$$
 
 $$
 \Delta\sigma \approx \eta\,\frac{(x - m)^2 - \sigma^2}{4\sigma^5}, \qquad \text{whereas a step in } \sigma \text{ gives} \qquad \Delta\sigma = \eta\,\frac{(x - m)^2 - \sigma^2}{\sigma^3}. \tag{5}
@@ -371,7 +387,42 @@ $$
 
 </aside>
 
-*Proof.* By the chain rule, $\frac{d}{d\xi}\log p(x|\varphi(\xi)) = s(\varphi(\xi)|x)\,\frac{d\varphi(\xi)}{d\xi}$. Squaring and taking the expectation gives the result.
+*Proof.* We first make precise what the two sides mean, then compute.
+
+**What $I_X(\xi)$ means.** Writing $\theta = \varphi(\xi)$ does not change the family of distributions, only the labels of its members: the distribution with label $\xi$ is $p(\cdot|\varphi(\xi))$, whose density at $x$ is $p(x|\varphi(\xi))$. The Fisher information about $\xi$ is the definition of the Fisher information applied to this family, with $\xi$ as the parameter:
+
+$$
+I_X(\xi) = \mathbb{E}_{X \sim p(\cdot|\varphi(\xi))}\left[\left(\frac{d}{d\xi}\log p(X|\varphi(\xi))\right)^2\right].
+$$
+
+On the right-hand side of the property, $I_X(\varphi(\xi))$ is the Fisher information about $\theta$, $I_X(\theta) = \mathbb{E}_{\theta}\left[s(\theta|X)^2\right]$, evaluated at the point $\theta = \varphi(\xi)$. Although we use the same letter $I_X$, these are two different functions: one differentiates with respect to $\xi$, the other with respect to $\theta$. Both expectations, however, are taken under the same distribution $p(\cdot|\varphi(\xi))$.
+
+**Step 1: differentiate the log-density with the chain rule.** Fix $x$. The function $\xi \mapsto \log p(x|\varphi(\xi))$ is the composition of $\theta \mapsto \log p(x|\theta)$ with $\xi \mapsto \varphi(\xi)$. Both functions are differentiable, so the chain rule gives
+
+$$
+\frac{d}{d\xi}\log p(x|\varphi(\xi)) = \left.\frac{d}{d\theta}\log p(x|\theta)\right|_{\theta = \varphi(\xi)}\cdot\frac{d\varphi(\xi)}{d\xi} = s(\varphi(\xi)|x)\,\frac{d\varphi(\xi)}{d\xi},
+$$
+
+where the last equality is the definition $(9)$ of the score, evaluated at $\theta = \varphi(\xi)$.
+
+**Step 2: square both sides.** Since $(ab)^2 = a^2 b^2$,
+
+$$
+\left(\frac{d}{d\xi}\log p(x|\varphi(\xi))\right)^2 = s(\varphi(\xi)|x)^2\left(\frac{d\varphi(\xi)}{d\xi}\right)^2.
+$$
+
+**Step 3: take the expectation.** Replace $x$ by the random variable $X \sim p(\cdot|\varphi(\xi))$ and take the expectation of both sides. For a fixed $\xi$, the factor $\left(\frac{d\varphi(\xi)}{d\xi}\right)^2$ is a number that does not depend on $X$, so by linearity of expectation it can be moved outside:
+
+$$
+\begin{align*}
+I_X(\xi) &= \mathbb{E}_{X \sim p(\cdot|\varphi(\xi))}\left[\left(\frac{d}{d\xi}\log p(X|\varphi(\xi))\right)^2\right] && \text{(definition of } I_X(\xi)\text{)} \\
+&= \mathbb{E}_{X \sim p(\cdot|\varphi(\xi))}\left[s(\varphi(\xi)|X)^2\left(\frac{d\varphi(\xi)}{d\xi}\right)^2\right] && \text{(Step 2)} \\
+&= \left(\frac{d\varphi(\xi)}{d\xi}\right)^2\mathbb{E}_{X \sim p(\cdot|\varphi(\xi))}\left[s(\varphi(\xi)|X)^2\right] && \text{(the factor does not depend on } X\text{)} \\
+&= \left(\frac{d\varphi(\xi)}{d\xi}\right)^2 I_X\left(\varphi(\xi)\right). && \text{(definition of } I_X(\theta) \text{ at } \theta = \varphi(\xi)\text{)}
+\end{align*}
+$$
+
+Writing the product in the other order gives the formula of Property 3. All the expectations are finite, because the last one is the Fisher information about $\theta$, which is finite by (R5).
 
 For example, with $v = \sigma^2$ we have $\sigma = \sqrt{v}$ and $\frac{d\sigma}{dv} = \frac{1}{2\sqrt{v}}$, so Example 3 gives $I_X(v) = \frac{2}{v}\cdot\frac{1}{4v} = \frac{1}{2v^2}$. The Fisher information is therefore *not* a property of the distribution alone: it depends on the coordinates. What does not depend on them is the quantity $I_X(\theta)\,d\theta^2$: since $d\theta = \frac{d\varphi(\xi)}{d\xi}\,d\xi$,
 
